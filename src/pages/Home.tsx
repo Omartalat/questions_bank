@@ -12,6 +12,7 @@ import {
 import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
+import { NewSessionDialog } from "@/components/new-session-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +44,7 @@ export function Home() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [query, setQuery] = React.useState("");
+  const [newSessionOpen, setNewSessionOpen] = React.useState(false);
 
   const filteredSessions = mockSessions.filter((s) =>
     s.title.toLowerCase().includes(query.toLowerCase())
@@ -52,7 +54,7 @@ export function Home() {
   );
 
   function startNewSession() {
-    navigate(`/session/new`);
+    setNewSessionOpen(true);
   }
 
   const firstName = user?.name?.split(" ")[0] ?? "there";
@@ -221,7 +223,7 @@ export function Home() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => navigate("/session/new")}
+                          onClick={startNewSession}
                         >
                           Use <ArrowRight className="h-3.5 w-3.5" />
                         </Button>
@@ -234,6 +236,11 @@ export function Home() {
           </TabsContent>
         </Tabs>
       </main>
+
+      <NewSessionDialog
+        open={newSessionOpen}
+        onOpenChange={setNewSessionOpen}
+      />
     </div>
   );
 }

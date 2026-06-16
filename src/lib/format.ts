@@ -52,3 +52,28 @@ const colorByType: Record<FileType, string> = {
 export function fileColor(type: FileType): string {
   return colorByType[type];
 }
+
+const extensionMap: Record<string, FileType> = {
+  pdf: "pdf",
+  doc: "doc",
+  docx: "doc",
+  txt: "doc",
+  rtf: "doc",
+  ppt: "slides",
+  pptx: "slides",
+  key: "slides",
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  gif: "image",
+  webp: "image",
+  svg: "image",
+  md: "note",
+  note: "note",
+};
+
+/** Infer a document type from a file name's extension. */
+export function fileTypeFromName(name: string): FileType {
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  return extensionMap[ext] ?? "doc";
+}

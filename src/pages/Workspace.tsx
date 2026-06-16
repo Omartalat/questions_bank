@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { FileSidebar } from "@/components/workspace/file-sidebar";
 import { ChatPanel } from "@/components/workspace/chat-panel";
 import { QuizPanel, type QuizConfig } from "@/components/workspace/quiz-panel";
@@ -17,7 +17,7 @@ import {
 import { useAutosaveDraft } from "@/hooks/use-autosave-draft";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { mockFiles } from "@/lib/mock-data";
-import type { QuizQuestion } from "@/lib/types";
+import type { DocFile, QuizQuestion } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const defaultConfig: QuizConfig = {
@@ -29,15 +29,22 @@ const defaultConfig: QuizConfig = {
 
 interface PersistedDraft {
   title: string;
+  files: DocFile[];
   selected: string[];
   config: QuizConfig;
   questions: QuizQuestion[];
+}
+
+interface NewSessionState {
+  files?: DocFile[];
+  title?: string;
 }
 
 export function Workspace() {
   const { id = "new" } = useParams();
   const storageKey = `qb.session.${id}`;
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const navState = (useLocation().state as NewSessionState | null) ?? null;
 
   // Restore any persisted draft for this session.
   const restored = React.useMemo<PersistedDraft | null>(() => {
@@ -49,11 +56,23 @@ export function Workspace() {
     }
   }, [storageKey]);
 
+  // Files uploaded when starting the session take priority and are the ONLY
+  // files used; otherwise restore the persisted draft, then fall back to the
+  // demo library for existing sessions.
+  const [files] = React.useState<DocFile[]>(
+    navState?.files ?? restored?.files ?? mockFiles
+  );
+
   const [title, setTitle] = React.useState(
-    restored?.title ?? "Untitled session"
+    navState?.title ?? restored?.title ?? "Untitled session"
   );
   const [selected, setSelected] = React.useState<Set<string>>(
-    new Set(restored?.selected ?? [mockFiles[0].id, mockFiles[2].id])
+    new Set(
+      restored?.selected ??
+        (navState?.files
+          ? navState.files.map((f) => f.id)
+          : [mockFiles[0].id, mockFiles[2].id])
+    )
   );
   const [config, setConfig] = React.useState<QuizConfig>(
     restored?.config ?? defaultConfig
@@ -73,8 +92,8 @@ export function Workspace() {
 
   // Autosave the whole draft.
   const draft = React.useMemo<PersistedDraft>(
-    () => ({ title, selected: Array.from(selected), config, questions }),
-    [title, selected, config, questions]
+    () => ({ title, files, selected: Array.from(selected), config, questions }),
+    [title, files, selected, config, questions]
   );
   const { status, savedAt, flushNow } = useAutosaveDraft(draft, { storageKey });
 
@@ -190,7 +209,7 @@ export function Workspace() {
             ref={splitRef}
             className={cn(
               "flex shrink-0 flex-col border-r bg-background transition-[width] duration-200",
-              collapsed ? "w-14" : "w-80 lg:w-96"
+              collapsed ? "w-14" : "w-[42rem]"
             )}
           >
             <section
@@ -205,7 +224,7 @@ export function Workspace() {
               )}
             >
               <FileSidebar
-                files={mockFiles}
+                files={files}
                 selected={selected}
                 onToggle={toggleFile}
                 collapsed={collapsed}
@@ -256,7 +275,7 @@ export function Workspace() {
           <main className="min-h-0 flex-1 bg-background">
             {view === "documents" && (
               <FileSidebar
-                files={mockFiles}
+                files={files}
                 selected={selected}
                 onToggle={toggleFile}
                 collapsed={false}
