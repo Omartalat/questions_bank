@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   Check,
   ChevronLeft,
+  ChevronRight,
   Filter,
   Search,
   Upload,
@@ -81,7 +82,7 @@ export function FileSidebar({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" onClick={onCollapse}>
-              <Search />
+              <ChevronRight />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="right">Expand documents (⌘B)</TooltipContent>
@@ -246,8 +247,8 @@ export function FileSidebar({
                       {f.name}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      {f.pages}p · {formatKb(f.sizeKb)} ·{" "}
-                      {relativeTime(f.uploadedAt)}
+                      {f.pages ? `${f.pages}p · ` : ""}
+                      {formatKb(f.sizeKb)} · {relativeTime(f.uploadedAt)}
                     </span>
                   </span>
                   {isSelected && (
